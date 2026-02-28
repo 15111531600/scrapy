@@ -26,6 +26,35 @@ ROBOTSTXT_OBEY = True
 CONCURRENT_REQUESTS_PER_DOMAIN = 1
 DOWNLOAD_DELAY = 1
 
+# MySQL 数据库配置
+MYSQL_HOST = 'localhost'          # 数据库主机地址
+MYSQL_PORT = 3306                  # 数据库端口
+MYSQL_DATABASE = 'scrapy_bd'       # 数据库名称，需提前创建
+MYSQL_USER = 'root'       # 数据库用户名
+MYSQL_PASSWORD = '123456'   # 数据库密码
+MYSQL_CHARSET = 'utf8mb4'          # 字符集，推荐使用 utf8mb4 支持更多字符
+MYSQL_TABLE = 'raw_douban_movie_info'          # 字符集，推荐使用 utf8mb4 支持更多字符
+
+ITEM_PIPELINES = {
+   'myproject.pipelines.MySQLPipeline': 300,  # 请将 your_project_name 替换为你的实际项目名
+   'myproject.pipelines.RedisPipeline': 300,
+}
+
+# 1. 使用 scrapy-redis 的去重过滤器（将指纹存在 Redis 的 Set 中）
+DUPEFILTER_CLASS = "scrapy_redis.dupefilter.RFPDupeFilter"
+
+# 2. 使用 scrapy-redis 的调度器（将请求队列存在 Redis 的 List 或 ZSet 中）
+SCHEDULER = "scrapy_redis.scheduler.Scheduler"
+
+# 3. 设置调度器是否持久化
+# 设置为 True，爬虫关闭后，Redis 中的请求队列和去重指纹不会被清空，
+# 下次启动时可以继续爬取（实现断点续爬）。
+SCHEDULER_PERSIST = True
+
+# 4. 配置 Redis 连接信息（两种方式任选一种）
+# 方式A：使用 REDIS_URL（推荐，简洁）
+REDIS_URL = 'redis://:[password]@[host]:[port]/[db]'
+
 # Disable cookies (enabled by default)
 #COOKIES_ENABLED = False
 
